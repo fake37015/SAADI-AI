@@ -4,9 +4,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071326">
 <title>SAADI AI</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
  font-family:Arial,sans-serif;
@@ -17,6 +20,7 @@ body{
  justify-content:center;
  align-items:center;
 }
+
 .app{
  width:100%;
  max-width:450px;
@@ -25,20 +29,24 @@ body{
  background:linear-gradient(160deg,#10264b,#071326);
  text-align:center;
 }
+
 .logo{
  width:100px;height:100px;
  border:2px solid #36c9ff;
  border-radius:50%;
  margin:35px auto 15px;
- display:flex;align-items:center;
+ display:flex;
+ align-items:center;
  justify-content:center;
  font-size:35px;
  color:#55d9ff;
  box-shadow:0 0 30px #087dff;
 }
+
 h1{font-size:32px;margin:10px}
 h1 span{color:#35cfff}
 .sub{color:#a8c8e8}
+
 .chat{
  margin-top:45px;
  background:#142b4b;
@@ -47,19 +55,25 @@ h1 span{color:#35cfff}
  min-height:170px;
  text-align:left;
 }
+
 .message{
  background:#203e62;
  padding:13px;
  border-radius:12px;
  line-height:1.5;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
 }
+
 .input{
  display:flex;
  gap:8px;
  margin-top:20px;
 }
+
 input{
- flex:1;min-width:0;
+ flex:1;
+ min-width:0;
  padding:14px;
  border:1px solid #35cfff;
  border-radius:12px;
@@ -67,39 +81,125 @@ input{
  color:white;
  outline:none;
 }
+
 button{
- border:0;border-radius:12px;
+ border:0;
+ border-radius:12px;
  padding:12px;
  background:#16a9e8;
- color:white;font-weight:bold;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
 }
-.footer{margin-top:30px;color:#789bbd;font-size:12px}
+
+button:disabled{
+ opacity:.5;
+}
+
+.footer{
+ margin-top:30px;
+ color:#789bbd;
+ font-size:12px;
+}
 </style>
 </head>
+
 <body>
 <div class="app">
+
  <div class="logo">S</div>
+
  <h1>SAADI <span>AI</span></h1>
+
  <p class="sub">Your Personal Intelligent Assistant</p>
+
  <div class="chat">
+
   <div class="message" id="reply">
    Hello! I am Saadi AI. How can I help you?
   </div>
+
   <div class="input">
-   <input id="question" placeholder="Talk to Saadi...">
-   <button onclick="sendMessage()">Send</button>
+   <input
+    id="question"
+    placeholder="Talk to Saadi..."
+    autocomplete="off"
+   >
+
+   <button id="sendBtn" onclick="sendMessage()">
+    Send
+   </button>
   </div>
+
  </div>
- <p class="footer">SMART • FRIENDLY • ALWAYS WITH YOU</p>
+
+ <p class="footer">
+  SMART • FRIENDLY • ALWAYS WITH YOU
+ </p>
+
 </div>
+
 <script>
-function sendMessage(){
- let q=document.getElementById("question");
- let reply=document.getElementById("reply");
- if(!q.value.trim())return;
- reply.textContent="You said: "+q.value;
- q.value="";
+const question = document.getElementById("question");
+const reply = document.getElementById("reply");
+const sendBtn = document.getElementById("sendBtn");
+
+async function sendMessage(){
+
+ const message = question.value.trim();
+
+ if(!message) return;
+
+ sendBtn.disabled = true;
+ question.disabled = true;
+
+ reply.textContent = "Saadi AI is thinking...";
+
+ try{
+
+  const response = await fetch("/api/chat",{
+   method:"POST",
+
+   headers:{
+    "Content-Type":"application/json"
+   },
+
+   body:JSON.stringify({
+    message:message
+   })
+  });
+
+  const data = await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error || "AI service error.");
+  }
+
+  reply.textContent = data.reply;
+
+  question.value = "";
+
+ }catch(error){
+
+  reply.textContent =
+   "Sorry! " + error.message;
+
+ }finally{
+
+  sendBtn.disabled = false;
+  question.disabled = false;
+  question.focus();
+
+ }
+
 }
+
+question.addEventListener("keydown",function(event){
+ if(event.key === "Enter"){
+  sendMessage();
+ }
+});
 </script>
+
 </body>
 </html>
