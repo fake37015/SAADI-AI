@@ -7,11 +7,15 @@ const app = express();
 app.use(express.json({ limit: "100kb" }));
 app.use(express.static("public"));
 
+app.get("/health", (req, res) => {
+  res.json({ status: "SAADI AI backend is running" });
+});
+
 app.post("/api/chat", async (req, res) => {
   try {
     const { message } = req.body;
 
-    if (!message || typeof message !== "string") {
+    if (typeof message !== "string" || !message.trim()) {
       return res.status(400).json({
         error: "Please enter a message."
       });
@@ -32,15 +36,15 @@ app.post("/api/chat", async (req, res) => {
           "Authorization": `Bearer ${process.env.GROQ_API_KEY}`
         },
         body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
+          model: "openai/gpt-oss-120b",
           messages: [
             {
               role: "system",
-              content: "You are SAADI AI, a friendly, intelligent female personal assistant. Reply in the language used by the user. Be helpful, caring and professional."
+              content: "You are SAADI AI, a friendly, intelligent female personal assistant. Reply in the language used by the user. Be helpful, caring, professional and respectful."
             },
             {
               role: "user",
-              content: message
+              content: message.trim()
             }
           ]
         })
@@ -55,13 +59,21 @@ app.post("/api/chat", async (req, res) => {
       });
     }
 
-    res.json({
-      reply: data.choices[0].message.content
-    });
+    const reply = data.choices?.[0]?.message?.content;
+
+    if (!reply) {
+      return res.status(502).json({
+        error: "AI returned an empty response."
+      });
+    }
+
+    res.json({ reply });
 
   } catch (error) {
+    console.error("Chat error:", error.message);
+
     res.status(500).json({
-      error: "Something went wrong."
+      error: "Something went wrong. Please try again."
     });
   }
 });
