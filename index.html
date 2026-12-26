@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071326">
+<title>SAADI AI</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#071326;
+ color:white;
+ min-height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+}
+
+.app{
+ width:100%;
+ max-width:450px;
+ min-height:100vh;
+ padding:25px 18px;
+ background:linear-gradient(160deg,#10264b,#071326);
+ text-align:center;
+}
+
+.avatar-box{
+ margin:55px auto 40px;
+}
+
+.avatar-wrap{
+ position:relative;
+ display:inline-block;
+}
+
+.avatar{
+ display:block;
+ width:230px;
+ height:230px;
+ object-fit:cover;
+ border-radius:20px;
+ border:3px solid #35cfff;
+ box-shadow:0 0 25px #087dff;
+}
+
+.mouth{
+ position:absolute;
+ width:20px;
+ height:5px;
+ left:50%;
+ top:70%;
+ transform:translateX(-50%);
+ border-radius:50%;
+ background:#42131b;
+ opacity:0;
+ pointer-events:none;
+}
+
+.avatar-wrap.speaking .mouth{
+ opacity:1;
+ animation:mouthTalk .18s infinite alternate;
+}
+
+@keyframes mouthTalk{
+ from{height:4px;width:18px}
+ to{height:15px;width:23px}
+}
+
+.chat{
+ margin-top:30px;
+ padding:10px 0;
+}
+
+#reply{
+ display:none;
+}
+
+.input{
+ display:flex;
+ gap:8px;
+ margin-top:20px;
+}
+
+input{
+ flex:1;
+ min-width:0;
+ padding:14px;
+ border:1px solid #35cfff;
+ border-radius:12px;
+ background:#0b1b32;
+ color:white;
+ outline:none;
+}
+
+button{
+ border:0;
+ border-radius:12px;
+ padding:12px 18px;
+ background:#16a9e8;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+button:disabled{
+ opacity:.5;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+ <div class="avatar-box">
+  <div class="avatar-wrap">
+   <img src="/saadi-avatar.png"
+        alt="SAADI AI"
+        class="avatar">
+   <div class="mouth"></div>
+  </div>
+ </div>
+
+ <div class="chat">
+
+  <div id="reply"></div>
+
+  <div class="input">
+   <input
+    id="question"
+    placeholder="Talk to Saadi..."
+    autocomplete="off">
+
+   <button id="sendBtn" onclick="sendMessage()">
+    Send
+   </button>
+  </div>
+
+ </div>
+</div>
+
+<script>
+const question = document.getElementById("question");
+const reply = document.getElementById("reply");
+const sendBtn = document.getElementById("sendBtn");
+const avatarWrap = document.querySelector(".avatar-wrap");
+
+async function sendMessage(){
+
+ const message = question.value.trim();
+
+ if(!message) return;
+
+ sendBtn.disabled = true;
+ question.disabled = true;
+
+ speechSynthesis.cancel();
+
+ try{
+
+  const response = await fetch("/api/chat",{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json"
+   },
+   body:JSON.stringify({
+    message:message
+   })
+  });
+
+  const data = await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error || "AI service error");
+  }
+
+  if(!data.reply){
+   throw new Error("AI response empty");
+  }
+
+  const speech = new SpeechSynthesisUtterance(data.reply);
+
+  speech.lang = "ur-PK";
+  speech.rate = 0.88;
+  speech.pitch = 1.05;
+
+  const voices = speechSynthesis.getVoices();
+
+  const urduVoice = voices.find(v =>
+   v.lang.toLowerCase().startsWith("ur")
+  );
+
+  if(urduVoice){
+   speech.voice = urduVoice;
+  }
+
+  speech.onstart = () => {
+   avatarWrap.classList.add("speaking");
+  };
+
+  speech.onend = () => {
+   avatarWrap.classList.remove("speaking");
+  };
+
+  speech.onerror = () => {
+   avatarWrap.classList.remove("speaking");
+  };
+
+  question.value = "";
+
+  speechSynthesis.speak(speech);
+
+ }catch(error){
+
+  alert("SAADI AI Error: " + error.message);
+
+ }finally{
+
+  sendBtn.disabled = false;
+  question.disabled = false;
+  question.focus();
+
+ }
+}
+
+question.addEventListener("keydown",function(event){
+ if(event.key === "Enter"){
+  sendMessage();
+ }
+});
+</script>
+
+</body>
+</html>
