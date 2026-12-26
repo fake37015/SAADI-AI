@@ -177,6 +177,25 @@ async function sendMessage(){
 
   reply.textContent = data.reply;
 
+ const speech = new SpeechSynthesisUtterance(data.reply);
+
+speech.lang = "ur-PK";
+speech.rate = 0.9;
+speech.pitch = 1.15;
+
+const voices = speechSynthesis.getVoices();
+
+const urduVoice = voices.find(v =>
+  v.lang.toLowerCase().startsWith("ur")
+);
+
+if (urduVoice) {
+  speech.voice = urduVoice;
+}
+
+speechSynthesis.cancel();
+speechSynthesis.speak(speech);
+   
   question.value = "";
 
  }catch(error){
