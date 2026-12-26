@@ -45,7 +45,7 @@ app.post("/api/chat", async (req, res) => {
           messages: [
             {
               role: "system",
-              content: "You are SAADI AI, a friendly, intelligent female personal assistant. Reply in the language used by the user. Be helpful, caring, professional and respectful."
+              content: "You are SAADI AI, a friendly female personal assistant. Always reply in Pakistani Urdu using Urdu script. Never reply in Arabic unless the user specifically requests Arabic. Be helpful, caring, professional and respectful."
             },
             {
               role: "user",
