@@ -8,125 +8,30 @@
 <title>SAADI AI</title>
 
 <style>
-*{box-sizing:border-box}
-
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#071326;
- color:white;
- min-height:100vh;
- display:flex;
- justify-content:center;
- align-items:center;
+* {
+  box-sizing: border-box;
 }
 
-.app{
- width:100%;
- max-width:450px;
- min-height:100vh;
- padding:25px 18px;
- background:linear-gradient(160deg,#10264b,#071326);
- text-align:center;
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #071326;
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
-.logo{
- width:100px;height:100px;
- border:2px solid #36c9ff;
- border-radius:50%;
- margin:35px auto 15px;
- display:flex;
- align-items:center;
- justify-content:center;
- font-size:35px;
- color:#55d9ff;
- box-shadow:0 0 30px #087dff;
-}
-
-h1{font-size:32px;margin:10px}
-h1 span{color:#35cfff}
-.sub{color:#a8c8e8}
-
-.chat{
- margin-top:45px;
- background:#142b4b;
- border-radius:18px;
- padding:18px;
- min-height:170px;
- text-align:left;
-}
-
-.message{
- background:#203e62;
- padding:13px;
- border-radius:12px;
- line-height:1.5;
- white-space:pre-wrap;
- overflow-wrap:anywhere;
-}
-
-.input{
- display:flex;
- gap:8px;
- margin-top:20px;
-}
-
-input{
- flex:1;
- min-width:0;
- padding:14px;
- border:1px solid #35cfff;
- border-radius:12px;
- background:#0b1b32;
- color:white;
- outline:none;
-}
-
-button{
- border:0;
- border-radius:12px;
- padding:12px;
- background:#16a9e8;
- color:white;
- font-weight:bold;
- cursor:pointer;
-}
-
-button:disabled{
- opacity:.5;
-}
-
-.footer{
- margin-top:30px;
- color:#789bbd;
- font-size:12px;
-}
-.avatar-box {
+.app {
+  width: 100%;
+  max-width: 450px;
+  min-height: 100vh;
+  padding: 25px 18px;
+  background: linear-gradient(160deg,#10264b,#071326);
   text-align: center;
-  margin: 15px auto;
 }
 
-.avatar {
-  width: 150px;
-  height: 150px;
-  object-fit: cover;
-  border-radius: 50%;
-  border: 3px solid #a855f7;
-  box-shadow: 0 0 20px #9333ea;
-}
- .avatar.speaking {
-  animation: avatarTalk 0.5s infinite alternate;
-  box-shadow: 0 0 30px #d946ef;
-}
-
-@keyframes avatarTalk {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.04);
-  }
-}
 .logo,
 h1,
 .sub,
@@ -135,55 +40,131 @@ h1,
   display: none;
 }
 
+.avatar-box {
+  text-align: center;
+  margin: 35px auto;
+}
+
+.avatar-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.avatar {
+  display: block;
+  width: 220px;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 18px;
+  border: 3px solid #a855f7;
+  box-shadow: 0 0 20px #9333ea;
+}
+
+/* Basic mouth animation */
+.mouth {
+  position: absolute;
+  width: 22px;
+  height: 5px;
+  left: 50%;
+  top: 70%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #42131b;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.avatar-wrap.speaking .mouth {
+  opacity: 1;
+  animation: mouthTalk 0.18s infinite alternate;
+}
+
+@keyframes mouthTalk {
+  from {
+    height: 4px;
+    width: 18px;
+  }
+  to {
+    height: 17px;
+    width: 23px;
+  }
+}
+
 .chat {
   margin-top: 20px;
   background: transparent;
   padding: 10px 0;
+  min-height: auto;
 }
 
-.avatar {
-  width: 220px;
-  height: 220px;
-  border-radius: 18px;
+.message {
+  display: none;
+}
+
+.input {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #35cfff;
+  border-radius: 12px;
+  background: #0b1b32;
+  color: white;
+  outline: none;
+}
+
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 12px;
+  background: #16a9e8;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .5;
 }
 </style>
 </head>
 
 <body>
+
 <div class="app">
+
   <div class="avatar-box">
-  <img src="/saadi-avatar.png" alt="SAADI AI" class="avatar">
+    <div class="avatar-wrap">
+      <img src="/saadi-avatar.png"
+           alt="SAADI AI"
+           class="avatar">
+
+      <div class="mouth"></div>
+    </div>
   </div>
 
- <div class="logo">S</div>
+  <div class="chat">
 
- <h1>SAADI <span>AI</span></h1>
+    <div class="message" id="reply"></div>
 
- <p class="sub">Your Personal Intelligent Assistant</p>
+    <div class="input">
+      <input
+        id="question"
+        placeholder="Talk to Saadi..."
+        autocomplete="off"
+      >
 
- <div class="chat">
+      <button id="sendBtn" onclick="sendMessage()">
+        Send
+      </button>
+    </div>
 
-  <div class="message" id="reply">
-   Hello! I am Saadi AI. How can I help you?
   </div>
-
-  <div class="input">
-   <input
-    id="question"
-    placeholder="Talk to Saadi..."
-    autocomplete="off"
-   >
-
-   <button id="sendBtn" onclick="sendMessage()">
-    Send
-   </button>
-  </div>
-
- </div>
-
- <p class="footer">
-  SMART • FRIENDLY • ALWAYS WITH YOU
- </p>
 
 </div>
 
@@ -191,87 +172,89 @@ h1,
 const question = document.getElementById("question");
 const reply = document.getElementById("reply");
 const sendBtn = document.getElementById("sendBtn");
+const avatarWrap = document.querySelector(".avatar-wrap");
 
-async function sendMessage(){
+async function sendMessage() {
 
- const message = question.value.trim();
+  const message = question.value.trim();
 
- if(!message) return;
+  if (!message) return;
 
- sendBtn.disabled = true;
- question.disabled = true;
+  sendBtn.disabled = true;
+  question.disabled = true;
 
- reply.textContent = "Saadi AI is thinking...";
+  reply.textContent = "Thinking...";
 
- try{
+  try {
 
-  const response = await fetch("/api/chat",{
-   method:"POST",
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: message
+      })
+    });
 
-   headers:{
-    "Content-Type":"application/json"
-   },
+    const data = await response.json();
 
-   body:JSON.stringify({
-    message:message
-   })
-  });
+    if (!response.ok) {
+      throw new Error(data.error || "AI service error.");
+    }
 
-  const data = await response.json();
+    reply.textContent = data.reply;
 
-  if(!response.ok){
-   throw new Error(data.error || "AI service error.");
+    const speech = new SpeechSynthesisUtterance(data.reply);
+
+    speech.lang = "ur-PK";
+    speech.rate = 0.88;
+    speech.pitch = 1.05;
+
+    const voices = speechSynthesis.getVoices();
+
+    const urduVoice = voices.find(v =>
+      v.lang.toLowerCase().startsWith("ur")
+    );
+
+    if (urduVoice) {
+      speech.voice = urduVoice;
+    }
+
+    speech.onstart = () => {
+      avatarWrap.classList.add("speaking");
+    };
+
+    speech.onend = () => {
+      avatarWrap.classList.remove("speaking");
+    };
+
+    speech.onerror = () => {
+      avatarWrap.classList.remove("speaking");
+    };
+
+    speechSynthesis.cancel();
+    speechSynthesis.speak(speech);
+
+    question.value = "";
+
+  } catch (error) {
+
+    reply.textContent = "Sorry! " + error.message;
+
+  } finally {
+
+    sendBtn.disabled = false;
+    question.disabled = false;
+    question.focus();
+
   }
-
-  reply.textContent = data.reply;
-
- const speech = new SpeechSynthesisUtterance(data.reply);
-
-speech.lang = "ur-PK";
-speech.rate = 0.88;
-speech.pitch = 1.05;
-
-const voices = speechSynthesis.getVoices();
-
-const urduVoice = voices.find(v =>
-  v.lang.toLowerCase().startsWith("ur")
-);
-
-if (urduVoice) {
-  speech.voice = urduVoice;
 }
 
-speech.onstart = () => {
-  document.querySelector(".avatar").classList.add("speaking");
-};
-
-speech.onend = () => {
-  document.querySelector(".avatar").classList.remove("speaking");
-};
-
-speechSynthesis.speak(speech);
-   
-  question.value = "";
-
- }catch(error){
-
-  reply.textContent =
-   "Sorry! " + error.message;
-
- }finally{
-
-  sendBtn.disabled = false;
-  question.disabled = false;
-  question.focus();
-
- }
-
-}
-
-question.addEventListener("keydown",function(event){
- if(event.key === "Enter"){
-  sendMessage();
- }
+question.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    sendMessage();
+  }
 });
 </script>
 
