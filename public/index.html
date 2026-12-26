@@ -114,6 +114,19 @@ button:disabled{
   border: 3px solid #a855f7;
   box-shadow: 0 0 20px #9333ea;
 }
+ .avatar.speaking {
+  animation: avatarTalk 0.5s infinite alternate;
+  box-shadow: 0 0 30px #d946ef;
+}
+
+@keyframes avatarTalk {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
 </style>
 </head>
 
@@ -211,6 +224,13 @@ if (urduVoice) {
 
 speechSynthesis.cancel();
 speechSynthesis.speak(speech);
+speech.onstart = () => {
+  document.querySelector(".avatar").classList.add("speaking");
+};
+
+speech.onend = () => {
+  document.querySelector(".avatar").classList.remove("speaking");
+};
    
   question.value = "";
 
