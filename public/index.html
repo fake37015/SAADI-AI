@@ -127,6 +127,25 @@ button:disabled{
     transform: scale(1.04);
   }
 }
+.logo,
+h1,
+.sub,
+.footer,
+#reply {
+  display: none;
+}
+
+.chat {
+  margin-top: 20px;
+  background: transparent;
+  padding: 10px 0;
+}
+
+.avatar {
+  width: 220px;
+  height: 220px;
+  border-radius: 18px;
+}
 </style>
 </head>
 
@@ -222,8 +241,6 @@ if (urduVoice) {
   speech.voice = urduVoice;
 }
 
-speechSynthesis.cancel();
-speechSynthesis.speak(speech);
 speech.onstart = () => {
   document.querySelector(".avatar").classList.add("speaking");
 };
@@ -231,6 +248,8 @@ speech.onstart = () => {
 speech.onend = () => {
   document.querySelector(".avatar").classList.remove("speaking");
 };
+
+speechSynthesis.speak(speech);
    
   question.value = "";
 
