@@ -1,6 +1,24 @@
 
 require("dotenv").config();
 
+const fs = require("fs");
+const MEMORY_FILE = "/tmp/saadi-memory.json";
+
+function loadMemory() {
+  try {
+    return JSON.parse(fs.readFileSync(MEMORY_FILE, "utf8"));
+  } catch {
+    return {};
+  }
+}
+
+function saveMemory(memory) {
+  fs.writeFileSync(
+    MEMORY_FILE,
+    JSON.stringify(memory, null, 2)
+  );
+}
+
 const express = require("express");
 const path = require("path");
 const app = express();
