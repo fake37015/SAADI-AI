@@ -463,6 +463,13 @@ function speak(text) {
 
 async function sendMessage() {
   const message = input.value.trim();
+const { data: sessionData } =
+  await supabaseClient.auth.getSession();
+
+if (!sessionData.session) {
+  statusText.textContent = "Pehle Login karein.";
+  return;
+}
 
   if (!message || isProcessing) return;
 
