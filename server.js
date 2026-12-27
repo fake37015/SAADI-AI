@@ -31,7 +31,11 @@ async function getMemory() {
     }
   });
 
-  if (!response.ok) throw new Error("Memory read failed");
+  if (!response.ok) {
+  const errorText = await response.text();
+  console.error("SUPABASE READ ERROR:", response.status, errorText);
+  throw new Error("Memory read failed");
+}
 
   const rows = await response.json();
 
