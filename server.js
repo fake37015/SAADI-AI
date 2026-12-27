@@ -1,3 +1,4 @@
+
 require("dotenv").config();
 
 const express = require("express");
@@ -9,7 +10,6 @@ app.use(express.static("public"));
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SECRET_KEY;
-const USER_ID = "saadi-owner";
 
 const SYSTEM_PROMPT = "You are SAADI AI, a natural, intelligent and friendly Pakistani female personal assistant. Always speak in natural Pakistani Urdu using Urdu script. Talk like a real human conversation partner, not a robot. Be warm, caring, confident and respectful. Give short, clear and natural answers. Understand the user's emotions and respond with empathy. Remember the conversation context and never ask the user for information they have already provided. Avoid repetitive greetings, unnecessary explanations and robotic phrases. Never use Arabic unless specifically requested. Speak naturally and conversationally.";
 
@@ -21,8 +21,31 @@ app.get("/health", (req, res) => {
   res.json({ status: "SAADI AI backend is running" });
 });
 
-async function getMemory() {
-  const url = `${SUPABASE_URL}/rest/v1/saadi_memory?user_id=eq.${USER_ID}&memory_key=eq.conversation&select=memory_value`;
+// Verify logged-in user
+async function verifyUser(req) {
+  const authHeader = req.headers.authorization || "";
+  const token = authHeader.startsWith("Bearer ")
+    ? authHeader.slice(7)
+    : "";
+
+  if (!token) return null;
+
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${token}`
+    }
+  });
+
+  if (!response.ok) return null;
+
+  const user = await response.json();
+  return user.id ? user : null;
+}
+
+// Read memory belonging only to this user
+async function getMemory(userId) {
+  const url = `${SUPABASE_URL}/rest/v1/saadi_memory?user_id=eq.${encodeURIComponent(userId)}&memory_key=eq.conversation&select=memory_value`;
 
   const response = await fetch(url, {
     headers: {
@@ -32,23 +55,23 @@ async function getMemory() {
   });
 
   if (!response.ok) {
-  const errorText = await response.text();
-  console.error("SUPABASE READ ERROR:", response.status, errorText);
-  throw new Error("Memory read failed");
-}
+    throw new Error("Memory read failed: " + response.status);
+  }
 
   const rows = await response.json();
 
   if (!rows.length) return [];
 
   try {
-    return JSON.parse(rows[0].memory_value);
+    const saved = JSON.parse(rows[0].memory_value);
+    return Array.isArray(saved) ? saved : [];
   } catch {
     return [];
   }
 }
 
-async function saveMemory(messages) {
+// Save memory belonging only to this user
+async function saveMemory(userId, messages) {
   const url = `${SUPABASE_URL}/rest/v1/saadi_memory?on_conflict=user_id,memory_key`;
 
   const response = await fetch(url, {
@@ -60,36 +83,57 @@ async function saveMemory(messages) {
       Prefer: "resolution=merge-duplicates,return=minimal"
     },
     body: JSON.stringify({
-      user_id: USER_ID,
+      user_id: userId,
       memory_key: "conversation",
       memory_value: JSON.stringify(messages.slice(-50))
     })
   });
 
-  if (!response.ok) throw new Error("Memory save failed");
+  if (!response.ok) {
+    throw new Error("Memory save failed: " + response.status);
+  }
 }
 
 app.post("/api/chat", async (req, res) => {
   try {
+    if (!SUPABASE_URL || !SUPABASE_KEY) {
+      return res.status(500).json({
+        error: "Memory database is not configured."
+      });
+    }
+
+    // Require valid Supabase login
+    const user = await verifyUser(req);
+
+    if (!user) {
+      return res.status(401).json({
+        error: "Please login to use SAADI AI."
+      });
+    }
+
     const { message } = req.body;
 
     if (typeof message !== "string" || !message.trim()) {
-      return res.status(400).json({ error: "Please enter a message." });
+      return res.status(400).json({
+        error: "Please enter a message."
+      });
     }
 
     if (!process.env.GROQ_API_KEY) {
-      return res.status(500).json({ error: "AI key is not configured." });
+      return res.status(500).json({
+        error: "AI key is not configured."
+      });
     }
 
-    if (!SUPABASE_URL || !SUPABASE_KEY) {
-      return res.status(500).json({ error: "Memory database is not configured." });
-    }
-
-    const history = await getMemory();
+    // Use verified Supabase user ID
+    const history = await getMemory(user.id);
 
     const messages = [
       { role: "system", content: SYSTEM_PROMPT },
-      ...history,
+      ...history.filter(item =>
+        ["user", "assistant"].includes(item.role) &&
+        typeof item.content === "string"
+      ),
       { role: "user", content: message.trim() }
     ];
 
@@ -119,11 +163,14 @@ app.post("/api/chat", async (req, res) => {
     const reply = data.choices?.[0]?.message?.content;
 
     if (!reply) {
-      return res.status(502).json({ error: "AI returned an empty response." });
+      return res.status(502).json({
+        error: "AI returned an empty response."
+      });
     }
 
     messages.push({ role: "assistant", content: reply });
-    await saveMemory(messages);
+
+    await saveMemory(user.id, messages);
 
     res.json({ reply });
 
