@@ -438,7 +438,6 @@ function speak(text) {
   speech.onstart = () => {
     isSpeaking = true;
     orb.classList.add("speaking");
-    statusText.textContent = "SAADI AI bol rahi hai...";
   };
 
   speech.onend = () => {
@@ -446,10 +445,8 @@ function speak(text) {
     orb.classList.remove("speaking");
 
     if (voiceMode) {
-      statusText.textContent = "SAADI AI sun rahi hai...";
       setTimeout(startListening, 700);
     } else {
-      statusText.textContent = "Aap ki assistant hazir hai";
     }
   };
 
