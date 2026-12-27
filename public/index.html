@@ -471,17 +471,41 @@ function speak(text) {
   window.speechSynthesis.speak(speech);
 }
 
+
 async function sendMessage() {
   const message = input.value.trim();
-const { data: sessionData } =
-  await supabaseClient.auth.getSession();
 
-if (!sessionData.session) {
-  statusText.textContent = "Pehle Login karein.";
-  return;
-}
+  const { data: sessionData } =
+    await supabaseClient.auth.getSession();
+
+  if (!sessionData.session) {
+    statusText.textContent = "Pehle Login karein.";
+    return;
+  }
 
   if (!message || isProcessing) return;
+
+  function addChatMessage(role, text) {
+    const bubble = document.createElement("div");
+
+    bubble.style.maxWidth = "85%";
+    bubble.style.padding = "12px 15px";
+    bubble.style.borderRadius = "14px";
+    bubble.style.lineHeight = "1.7";
+    bubble.style.whiteSpace = "pre-wrap";
+    bubble.style.overflowWrap = "anywhere";
+    bubble.style.color = "white";
+    bubble.style.alignSelf =
+      role === "user" ? "flex-end" : "flex-start";
+
+    bubble.style.background =
+      role === "user" ? "#1769aa" : "#263b55";
+
+    bubble.textContent = text;
+
+    chatMessages.appendChild(bubble);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
 
   stopListening();
   window.speechSynthesis.cancel();
@@ -494,6 +518,7 @@ if (!sessionData.session) {
     content: message
   });
 
+  addChatMessage("user", message);
   saveMemory();
 
   input.value = "";
@@ -504,9 +529,9 @@ if (!sessionData.session) {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: {
-  "Content-Type": "application/json",
-  "Authorization": `Bearer ${(await supabaseClient.auth.getSession()).data.session?.access_token || ""}`
-},
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${sessionData.session.access_token}`
+      },
       body: JSON.stringify({
         message: message,
         history: history.slice(0, -1)
@@ -529,14 +554,18 @@ if (!sessionData.session) {
     });
 
     saveMemory();
-statusText.textContent = data.reply;
-replyBox.style.display = "block";
-replyBox.textContent = data.reply;
+
+    addChatMessage("assistant", data.reply);
+
+    statusText.textContent = "SAADI AI jawab de chuki hai.";
+
     speak(data.reply);
 
   } catch (error) {
-    statusText.textContent = "Connection error: dobara koshish karein";
+    statusText.textContent =
+      "Connection error: dobara koshish karein";
     console.error(error);
+
   } finally {
     isProcessing = false;
     sendBtn.disabled = false;
