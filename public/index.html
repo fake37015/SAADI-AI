@@ -223,19 +223,30 @@ button:disabled {
 
 </div>
 
-<script>
+
 const input = document.getElementById("message");
 const sendBtn = document.getElementById("sendBtn");
 const orb = document.getElementById("orb");
 const statusText = document.getElementById("status");
 
+// Add microphone button
+const micBtn = document.createElement("button");
+micBtn.id = "micBtn";
+micBtn.textContent = "🎙️";
+micBtn.title = "Voice conversation";
+micBtn.style.padding = "0 16px";
+document.querySelector(".controls").prepend(micBtn);
+
 let history = [];
+let voiceMode = false;
+let recognition = null;
+let isSpeaking = false;
+let isProcessing = false;
 
 try {
   history = JSON.parse(
     localStorage.getItem("saadi_memory") || "[]"
   );
-
   if (!Array.isArray(history)) history = [];
 } catch {
   history = [];
@@ -243,22 +254,93 @@ try {
 
 function saveMemory() {
   history = history.slice(-20);
+  localStorage.setItem("saadi_memory", JSON.stringify(history));
+}
+
+// Voice recognition setup
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = "ur-PK";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onresult = (event) => {
+    const spokenText =
+      event.results[event.results.length - 1][0].transcript;
+
+    input.value = spokenText;
+    sendMessage();
+  };
+
+  recognition.onend = () => {
+    if (voiceMode && !isSpeaking && !isProcessing) {
+      setTimeout(startListening, 700);
+    }
+  };
+
+  recognition.onerror = (event) => {
+    console.log("Voice error:", event.error);
+
+    if (event.error === "not-allowed") {
+      voiceMode = false;
+      micBtn.textContent = "🎙️";
+      statusText.textContent = "Microphone permission allow karein";
+    }
+  };
+}
+
+function startListening() {
+  if (!recognition || !voiceMode || isSpeaking || isProcessing) {
+    return;
+  }
 
   try {
-    localStorage.setItem(
-      "saadi_memory",
-      JSON.stringify(history)
-    );
+    recognition.start();
+    micBtn.textContent = "🔴";
+    statusText.textContent = "SAADI AI sun rahi hai...";
   } catch (error) {
-    console.log("Memory save error:", error);
+    console.log("Mic:", error.message);
   }
 }
 
-function speak(text) {
-  if (!("speechSynthesis" in window)) {
-    statusText.textContent = "Voice is not supported";
+function stopListening() {
+  if (recognition) {
+    try {
+      recognition.stop();
+    } catch (error) {
+      console.log(error);
+    }
+  }
+}
+
+micBtn.onclick = () => {
+  if (!recognition) {
+    statusText.textContent =
+      "Aapka browser voice recognition support nahi karta";
     return;
   }
+
+  voiceMode = !voiceMode;
+
+  if (voiceMode) {
+    micBtn.textContent = "🔴";
+    statusText.textContent = "Microphone permission allow karein";
+    startListening();
+  } else {
+    stopListening();
+    window.speechSynthesis.cancel();
+    orb.classList.remove("speaking");
+    micBtn.textContent = "🎙️";
+    statusText.textContent = "Voice mode band hai";
+  }
+};
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
 
   window.speechSynthesis.cancel();
 
@@ -268,28 +350,33 @@ function speak(text) {
   speech.pitch = 1.05;
 
   const voices = window.speechSynthesis.getVoices();
-
   const urduVoice = voices.find(v =>
     v.lang.toLowerCase().startsWith("ur")
   );
 
-  if (urduVoice) {
-    speech.voice = urduVoice;
-  }
+  if (urduVoice) speech.voice = urduVoice;
 
   speech.onstart = () => {
+    isSpeaking = true;
     orb.classList.add("speaking");
     statusText.textContent = "SAADI AI bol rahi hai...";
   };
 
   speech.onend = () => {
+    isSpeaking = false;
     orb.classList.remove("speaking");
-    statusText.textContent = "Aap ki assistant hazir hai";
+
+    if (voiceMode) {
+      statusText.textContent = "SAADI AI sun rahi hai...";
+      setTimeout(startListening, 700);
+    } else {
+      statusText.textContent = "Aap ki assistant hazir hai";
+    }
   };
 
   speech.onerror = () => {
+    isSpeaking = false;
     orb.classList.remove("speaking");
-    statusText.textContent = "Voice error";
   };
 
   window.speechSynthesis.speak(speech);
@@ -298,9 +385,12 @@ function speak(text) {
 async function sendMessage() {
   const message = input.value.trim();
 
-  if (!message || sendBtn.disabled) return;
+  if (!message || isProcessing) return;
 
+  stopListening();
   window.speechSynthesis.cancel();
+
+  isProcessing = true;
   orb.classList.remove("speaking");
 
   history.push({
@@ -342,21 +432,25 @@ async function sendMessage() {
     });
 
     saveMemory();
-
     speak(data.reply);
 
   } catch (error) {
     statusText.textContent = "Connection error: dobara koshish karein";
     console.error(error);
   } finally {
+    isProcessing = false;
     sendBtn.disabled = false;
+
+    if (voiceMode && !isSpeaking) {
+      setTimeout(startListening, 1000);
+    }
   }
 }
 
-input.addEventListener("keydown", function(event) {
-  if (event.key === "Enter") {
-    sendMessage();
-  }
+sendBtn.onclick = sendMessage;
+
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") sendMessage();
 });
 
 if ("speechSynthesis" in window) {
@@ -365,7 +459,6 @@ if ("speechSynthesis" in window) {
     window.speechSynthesis.getVoices();
   };
 }
-</script>
 
 </body>
 </html>
