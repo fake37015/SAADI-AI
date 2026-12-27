@@ -14,10 +14,10 @@
 
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
+  min-height: 100vh;
   background: #071326;
   color: white;
-  min-height: 100vh;
+  font-family: Arial, sans-serif;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -25,113 +25,174 @@ body {
 
 .app {
   width: 100%;
-  max-width: 450px;
+  max-width: 480px;
   min-height: 100vh;
-  padding: 25px 18px;
-  background: linear-gradient(160deg,#10264b,#071326);
-  text-align: center;
+  padding: 25px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.logo,
-h1,
-.sub,
-.footer,
-#reply {
-  display: none;
+h1 {
+  font-size: 27px;
+  letter-spacing: 4px;
+  margin-top: 25px;
+  color: #e5f5ff;
 }
 
-.avatar-box {
-  text-align: center;
-  margin: 35px auto;
+.status {
+  color: #9db8d1;
+  font-size: 14px;
+  margin-top: 10px;
+  min-height: 20px;
 }
 
-.avatar-wrap {
-  position: relative;
-  display: inline-block;
+.orb-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
 }
 
-.avatar {
-  display: block;
-  width: 220px;
-  height: 220px;
-  object-fit: cover;
-  border-radius: 18px;
-  border: 3px solid #a855f7;
-  box-shadow: 0 0 20px #9333ea;
-}
-
-/* Basic mouth animation */
-
-.mouth {
-  position: absolute;
-  width: 20px;
-  height: 3px;
-  left: 50%;
-  top: 52%;
-  transform: translateX(-50%);
+.orb {
+  width: 190px;
+  height: 190px;
   border-radius: 50%;
-  background: #42131b;
-  opacity: 0;
-  pointer-events: none;
+  position: relative;
+  background:
+    radial-gradient(circle at 35% 30%,
+      #ffffff 0%,
+      #a9edff 9%,
+      #39baff 27%,
+      #1762df 53%,
+      #5518b8 75%,
+      #071326 100%);
+  box-shadow:
+    0 0 25px #239cff,
+    0 0 65px #1762df,
+    inset -12px -15px 30px #10105c;
+  animation: idle 4s ease-in-out infinite;
 }
 
-.avatar-wrap.speaking .mouth {
-  opacity: 1;
-  animation: mouthTalk 0.18s infinite alternate;
+.orb::before {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  border: 2px solid rgba(77, 185, 255, 0.35);
+  box-shadow: 0 0 25px #168dff;
+  animation: ring 4s ease-in-out infinite;
 }
 
-@keyframes mouthTalk {
+.orb::after {
+  content: "";
+  position: absolute;
+  inset: -35px;
+  border-radius: 50%;
+  border: 1px solid rgba(130, 95, 255, 0.2);
+  animation: ring 5s ease-in-out infinite reverse;
+}
+
+@keyframes idle {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes ring {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.8;
+  }
+}
+
+.orb.speaking {
+  animation: voice 0.75s ease-in-out infinite alternate;
+}
+
+.orb.speaking::before {
+  animation: voiceRing 0.75s ease-in-out infinite alternate;
+}
+
+.orb.speaking::after {
+  animation: voiceRing 1s ease-in-out infinite alternate;
+}
+
+@keyframes voice {
   from {
-    height: 3px;
-    width: 18px;
+    transform: scale(0.94);
+    box-shadow: 0 0 30px #20aaff, 0 0 65px #1762df;
   }
   to {
-    height: 10px;
-    width: 22px;
+    transform: scale(1.17);
+    box-shadow: 0 0 55px #58dfff, 0 0 100px #5145ff;
   }
 }
 
-.chat {
-  margin-top: 20px;
-  background: transparent;
-  padding: 10px 0;
-  min-height: auto;
+@keyframes voiceRing {
+  from {
+    transform: scale(0.95);
+    opacity: 0.35;
+  }
+  to {
+    transform: scale(1.22);
+    opacity: 1;
+  }
 }
 
-.message {
-  display: none;
-}
-
-.input {
+.controls {
+  width: 100%;
   display: flex;
-  gap: 8px;
-  margin-top: 20px;
+  gap: 10px;
+  margin-bottom: 25px;
 }
 
 input {
   flex: 1;
   min-width: 0;
-  padding: 14px;
-  border: 1px solid #35cfff;
-  border-radius: 12px;
-  background: #0b1b32;
+  padding: 16px;
+  border-radius: 30px;
+  border: 1px solid #24496d;
+  background: #10243c;
   color: white;
+  font-size: 15px;
   outline: none;
 }
 
+input::placeholder {
+  color: #91a8bf;
+}
+
 button {
-  border: 0;
-  border-radius: 12px;
-  padding: 12px;
-  background: #16a9e8;
+  border: none;
+  border-radius: 30px;
+  padding: 0 23px;
+  background: linear-gradient(135deg, #168cff, #673cff);
   color: white;
+  font-size: 15px;
   font-weight: bold;
   cursor: pointer;
 }
 
 button:disabled {
-  opacity: .5;
+  opacity: 0.5;
 }
+
+.footer {
+  color: #607d9a;
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+
 </style>
 </head>
 
@@ -139,41 +200,34 @@ button:disabled {
 
 <div class="app">
 
-  <div class="avatar-box">
-    <div class="avatar-wrap">
-      <img src="/saadi-avatar.png"
-           alt="SAADI AI"
-           class="avatar">
-
-      <div class="mouth"></div>
-    </div>
+  <div>
+    <h1>SAADI AI</h1>
+    <div class="status" id="status">Aap ki assistant hazir hai</div>
   </div>
 
-  <div class="chat">
-
-    <div class="message" id="reply"></div>
-
-    <div class="input">
-      <input
-        id="question"
-        placeholder="Talk to Saadi..."
-        autocomplete="off"
-      >
-
-      <button id="sendBtn" onclick="sendMessage()">
-        Send
-      </button>
-    </div>
-
+  <div class="orb-area">
+    <div class="orb" id="orb"></div>
   </div>
+
+  <div class="controls">
+    <input
+      id="message"
+      type="text"
+      placeholder="Saadi se baat karein..."
+      autocomplete="off"
+    >
+    <button id="sendBtn" onclick="sendMessage()">Send</button>
+  </div>
+
+  <div class="footer">SAADI AI • Your Personal Assistant</div>
 
 </div>
 
 <script>
-const question = document.getElementById("question");
-const reply = document.getElementById("reply");
+const input = document.getElementById("message");
 const sendBtn = document.getElementById("sendBtn");
-const avatarWrap = document.querySelector(".avatar-wrap");
+const orb = document.getElementById("orb");
+const statusText = document.getElementById("status");
 
 let history = [];
 
@@ -187,14 +241,78 @@ try {
   history = [];
 }
 
+function saveMemory() {
+  history = history.slice(-20);
+
+  try {
+    localStorage.setItem(
+      "saadi_memory",
+      JSON.stringify(history)
+    );
+  } catch (error) {
+    console.log("Memory save error:", error);
+  }
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    statusText.textContent = "Voice is not supported";
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "ur-PK";
+  speech.rate = 0.88;
+  speech.pitch = 1.05;
+
+  const voices = window.speechSynthesis.getVoices();
+
+  const urduVoice = voices.find(v =>
+    v.lang.toLowerCase().startsWith("ur")
+  );
+
+  if (urduVoice) {
+    speech.voice = urduVoice;
+  }
+
+  speech.onstart = () => {
+    orb.classList.add("speaking");
+    statusText.textContent = "SAADI AI bol rahi hai...";
+  };
+
+  speech.onend = () => {
+    orb.classList.remove("speaking");
+    statusText.textContent = "Aap ki assistant hazir hai";
+  };
+
+  speech.onerror = () => {
+    orb.classList.remove("speaking");
+    statusText.textContent = "Voice error";
+  };
+
+  window.speechSynthesis.speak(speech);
+}
+
 async function sendMessage() {
-  const message = question.value.trim();
+  const message = input.value.trim();
 
-  if (!message) return;
+  if (!message || sendBtn.disabled) return;
 
+  window.speechSynthesis.cancel();
+  orb.classList.remove("speaking");
+
+  history.push({
+    role: "user",
+    content: message
+  });
+
+  saveMemory();
+
+  input.value = "";
   sendBtn.disabled = true;
-  question.disabled = true;
-  speechSynthesis.cancel();
+  statusText.textContent = "SAADI AI soch rahi hai...";
 
   try {
     const response = await fetch("/api/chat", {
@@ -204,7 +322,7 @@ async function sendMessage() {
       },
       body: JSON.stringify({
         message: message,
-        history: history
+        history: history.slice(0, -1)
       })
     });
 
@@ -215,62 +333,38 @@ async function sendMessage() {
     }
 
     if (!data.reply) {
-      throw new Error("AI response empty");
+      throw new Error("AI ka jawab nahi mila");
     }
 
-    history.push(
-      { role: "user", content: message },
-      { role: "assistant", content: data.reply }
-    );
+    history.push({
+      role: "assistant",
+      content: data.reply
+    });
 
-    history = history.slice(-20);
+    saveMemory();
 
-    localStorage.setItem(
-      "saadi_memory",
-      JSON.stringify(history)
-    );
-
-    const speech = new SpeechSynthesisUtterance(data.reply);
-
-    speech.lang = "ur-PK";
-    speech.rate = 0.88;
-    speech.pitch = 1.05;
-
-    const voices = speechSynthesis.getVoices();
-    const urduVoice = voices.find(v =>
-      v.lang.toLowerCase().startsWith("ur")
-    );
-
-    if (urduVoice) speech.voice = urduVoice;
-
-    speech.onstart = () => {
-      avatarWrap.classList.add("speaking");
-    };
-
-    speech.onend = () => {
-      avatarWrap.classList.remove("speaking");
-    };
-
-    speech.onerror = () => {
-      avatarWrap.classList.remove("speaking");
-    };
-
-    question.value = "";
-    speechSynthesis.speak(speech);
+    speak(data.reply);
 
   } catch (error) {
-    alert("SAADI AI Error: " + error.message);
-
+    statusText.textContent = "Connection error: dobara koshish karein";
+    console.error(error);
   } finally {
     sendBtn.disabled = false;
-    question.disabled = false;
-    question.focus();
   }
 }
 
-question.addEventListener("keydown", function(event) {
-  if (event.key === "Enter") sendMessage();
+input.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    sendMessage();
+  }
 });
+
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => {
+    window.speechSynthesis.getVoices();
+  };
+}
 </script>
 
 </body>
