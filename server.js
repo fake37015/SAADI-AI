@@ -18,7 +18,7 @@ app.get("/health", (req, res) => {
 
 app.post("/api/chat", async (req, res) => {
   try {
-    const { message } = req.body;
+    const { message, history = [] } = req.body;
 
     if (typeof message !== "string" || !message.trim()) {
       return res.status(400).json({
@@ -32,6 +32,32 @@ app.post("/api/chat", async (req, res) => {
       });
     }
 
+    const safeHistory = Array.isArray(history)
+      ? history
+          .filter(item =>
+            item &&
+            ["user", "assistant"].includes(item.role) &&
+            typeof item.content === "string"
+          )
+          .slice(-20)
+          .map(item => ({
+            role: item.role,
+            content: item.content.slice(0, 3000)
+          }))
+      : [];
+
+    const messages = [
+      {
+        role: "system",
+        content: "You are SAADI AI, a friendly female personal assistant. Always reply in Pakistani Urdu using Urdu script. Never reply in Arabic unless the user specifically requests Arabic. Be helpful, caring, professional and respectful. Use the previous conversation to remember the context and avoid asking the user to repeat information."
+      },
+      ...safeHistory,
+      {
+        role: "user",
+        content: message.trim()
+      }
+    ];
+
     const response = await fetch(
       "https://api.groq.com/openai/v1/chat/completions",
       {
@@ -42,16 +68,7 @@ app.post("/api/chat", async (req, res) => {
         },
         body: JSON.stringify({
           model: "openai/gpt-oss-120b",
-          messages: [
-            {
-              role: "system",
-              content: "You are SAADI AI, a friendly female personal assistant. Always reply in Pakistani Urdu using Urdu script. Never reply in Arabic unless the user specifically requests Arabic. Be helpful, caring, professional and respectful."
-            },
-            {
-              role: "user",
-              content: message.trim()
-            }
-          ]
+          messages
         })
       }
     );
