@@ -200,6 +200,16 @@ button:disabled {
 
 <div class="app">
 
+<div id="authBox">
+  <h3>SAADI AI Account</h3>
+  <input id="authEmail" type="email" placeholder="Email address">
+  <input id="authPassword" type="password" placeholder="Password">
+  <button id="signupBtn">Sign Up</button>
+  <button id="loginBtn">Login</button>
+  <button id="logoutBtn" style="display:none;">Logout</button>
+  <p id="authStatus"></p>
+</div>
+
   <div>
     <h1>SAADI AI</h1>
     <div class="status" id="status">Aap ki assistant hazir hai</div>
@@ -223,12 +233,80 @@ button:disabled {
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+const supabaseClient = supabase.createClient(
+  "https://hpggtluljglakxevtphm.supabase.co",
+
+"sb_publishable_nwcMm7LO3et3XwSHGEUKDg_Yhbgh2Hf"
+);
 
 const input = document.getElementById("message");
 const sendBtn = document.getElementById("sendBtn");
 const orb = document.getElementById("orb");
 const statusText = document.getElementById("status");
+const authEmail = document.getElementById("authEmail");
+const authPassword = document.getElementById("authPassword");
+const authStatus = document.getElementById("authStatus");
+
+function updateAuthUI(session) {
+  document.getElementById("signupBtn").style.display =
+    session ? "none" : "inline-block";
+
+  document.getElementById("loginBtn").style.display =
+    session ? "none" : "inline-block";
+
+  document.getElementById("logoutBtn").style.display =
+    session ? "inline-block" : "none";
+
+  authStatus.textContent = session
+    ? "Login successful!"
+    : "Please login or create an account.";
+}
+
+document.getElementById("signupBtn").onclick = async () => {
+  const { data, error } = await supabaseClient.auth.signUp({
+    email: authEmail.value.trim(),
+    password: authPassword.value,
+    options: {
+      emailRedirectTo: "https://saadi-ai.vercel.app"
+    }
+  });
+
+  authStatus.textContent = error
+    ? error.message
+    : data.session
+      ? "Account created successfully!"
+      : "Email check karein aur confirmation link par click karein.";
+};
+
+document.getElementById("loginBtn").onclick = async () => {
+  const { data, error } =
+    await supabaseClient.auth.signInWithPassword({
+      email: authEmail.value.trim(),
+      password: authPassword.value
+    });
+
+  authStatus.textContent = error
+    ? error.message
+    : "Login successful!";
+};
+
+document.getElementById("logoutBtn").onclick = async () => {
+  const { error } = await supabaseClient.auth.signOut();
+  authStatus.textContent = error
+    ? error.message
+    : "Logout successful!";
+};
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  updateAuthUI(session);
+});
+
+supabaseClient.auth.getSession().then(({ data }) => {
+  updateAuthUI(data.session);
+});
 
 // Add microphone button
 const micBtn = document.createElement("button");
@@ -409,8 +487,9 @@ async function sendMessage() {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
-      },
+  "Content-Type": "application/json",
+  "Authorization": `Bearer ${(await supabaseClient.auth.getSession()).data.session?.access_token || ""}`
+},
       body: JSON.stringify({
         message: message,
         history: history.slice(0, -1)
