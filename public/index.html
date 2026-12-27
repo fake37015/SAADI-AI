@@ -531,6 +531,8 @@ if (!sessionData.session) {
 
     saveMemory();
 statusText.textContent = data.reply;
+replyBox.style.display = "block";
+replyBox.textContent = data.reply;
     speak(data.reply);
 
   } catch (error) {
