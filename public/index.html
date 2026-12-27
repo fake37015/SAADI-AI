@@ -519,6 +519,7 @@ if (!sessionData.session) {
     });
 
     saveMemory();
+statusText.textContent = data.reply;
     speak(data.reply);
 
   } catch (error) {
