@@ -570,8 +570,9 @@ async function sendMessage() {
 
     statusText.textContent = "SAADI AI jawab de chuki hai.";
 
-    speak(data.reply);
-
+    if (voiceMode) {
+  speak(data.reply);
+}
   } catch (error) {
     statusText.textContent =
       "Connection error: dobara koshish karein";
