@@ -219,30 +219,38 @@ button:disabled {
     <div class="orb" id="orb"></div>
   </div>
 
-  <div class="controls">
+  
 <div id="chatMessages" style="
   display:flex;
   flex-direction:column;
   gap:12px;
-  max-height:400px;
+  width:100%;
+  max-height:280px;
+  min-height:120px;
   overflow-y:auto;
+  box-sizing:border-box;
   padding:15px;
-  margin:15px;
+  margin:12px 0;
   background:#10243d;
-  border-radius:12px;
+  border-radius:16px;
   text-align:left;
 "></div>
-    <input
-      id="message"
-      type="text"
-      placeholder="Saadi se baat karein..."
-      autocomplete="off"
-    >
-    <button id="sendBtn" onclick="sendMessage()">Send</button>
-  </div>
 
-  <div class="footer">SAADI AI • Your Personal Assistant</div>
-
+<div class="controls" style="
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  width:100%;
+  gap:8px;
+">
+  <input
+    id="message"
+    type="text"
+    placeholder="Saadi se baat karein..."
+    autocomplete="off"
+    style="flex:1; min-width:0; width:100%;"
+  >
+  <button id="sendBtn" onclick="sendMessage()">Send</button>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -590,6 +598,10 @@ if ("speechSynthesis" in window) {
 }
 
 </script>
+
+<div class="footer">SAADI AI • Your Personal Assistant</div>
+
+</div>
 
 </body>
 </html>
