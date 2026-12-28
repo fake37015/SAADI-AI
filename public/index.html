@@ -324,6 +324,24 @@ document.getElementById("logoutBtn").onclick = async () => {
     : "Logout successful!";
 };
 
+function updateAuthUI(session) {
+  document.getElementById("authBox").style.display =
+    session ? "none" : "block";
+
+  document.getElementById("signupBtn").style.display =
+    session ? "none" : "inline-block";
+
+  document.getElementById("loginBtn").style.display =
+    session ? "none" : "inline-block";
+
+  document.getElementById("logoutBtn").style.display =
+    session ? "inline-block" : "none";
+
+  authStatus.textContent = session
+    ? "Login successful!"
+    : "Please login or create an account.";
+}
+
 supabaseClient.auth.onAuthStateChange((event, session) => {
   updateAuthUI(session);
 });
