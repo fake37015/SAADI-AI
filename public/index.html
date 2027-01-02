@@ -211,24 +211,43 @@ button:disabled {
   <button id="loginBtn">Login</button>
   <p id="authStatus"></p>
 </div>
- <button id="logoutBtn" style="
-  display:none;
-  position:fixed;
-  top:15px;
-  right:15px;
-  z-index:1000;
-  padding:9px 16px;
-  border:1px solid #39baff;
-  border-radius:10px;
-  background:#10243d;
-  color:white;
-  font-size:14px;
-">Logout</button>
+ 
 
-  <div>
-    <h1>SAADI AI</h1>
-    <div class="status" id="status">Aap ki assistant hazir hai</div>
+<div style="
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  padding:14px;
+  box-sizing:border-box;
+  border:1px solid #1762df;
+  border-radius:18px;
+  background:#071a35;
+">
+  <div style="text-align:left;">
+    <h1 style="margin:0; font-size:26px;">
+      SAADI <span style="color:#39baff;">AI</span>
+    </h1>
+    <div style="color:#c8d8f5; font-size:13px;">
+      Your Personal Assistant 💙
+    </div>
+    <div class="status" id="status">
+      Aap ki assistant hazir hai
+    </div>
   </div>
+
+  <button id="logoutBtn" style="
+    display:none;
+    position:static;
+    padding:9px 12px;
+    border:1px solid #39baff;
+    border-radius:10px;
+    background:#10243d;
+    color:white;
+    font-size:14px;
+  ">Logout</button>
+</div>
 
   <div class="orb-area">
     <div class="orb" id="orb"></div>
